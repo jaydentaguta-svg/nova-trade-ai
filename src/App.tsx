@@ -11,7 +11,7 @@ const markets: SymbolRow[] = [
   { symbol: 'BTCUSD', name: 'Bitcoin / US Dollar', price: '42,680.00', change: '-0.35%', positive: false },
 ];
 
-function PriceChart({ symbol }: { symbol: string }) {
+function PriceChart({ symbol, period }: { symbol: string; period: string }) {
   const host = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   useEffect(() => {
@@ -30,11 +30,12 @@ function PriceChart({ symbol }: { symbol: string }) {
     });
     const base = symbol === 'XAUUSD' ? 2030 : symbol === 'BTCUSD' ? 42600 : symbol === 'USDJPY' ? 149.8 : 1.08;
     const now = Math.floor(Date.now() / 1000);
+    const interval = period === '15M' ? 900 : period === '4H' ? 14400 : period === '1D' ? 86400 : 3600;
     const rows = Array.from({ length: 72 }, (_, i) => {
       const drift = Math.sin(i * 0.43) * base * 0.001 + Math.cos(i * 0.17) * base * 0.0007;
       const open = base + drift + Math.sin(i * 0.7) * base * 0.0005;
       const close = open + Math.cos(i * 1.13) * base * 0.0008;
-      return { time: (now - (71 - i) * 3600) as UTCTimestamp, open, high: Math.max(open, close) + base * 0.00035, low: Math.min(open, close) - base * 0.00035, close };
+      return { time: (now - (71 - i) * interval) as UTCTimestamp, open, high: Math.max(open, close) + base * 0.00035, low: Math.min(open, close) - base * 0.00035, close };
     });
     candles.setData(rows);
     chart.timeScale().fitContent();
@@ -42,7 +43,7 @@ function PriceChart({ symbol }: { symbol: string }) {
     const resize = () => chart.timeScale().fitContent();
     window.addEventListener('resize', resize);
     return () => { window.removeEventListener('resize', resize); chart.remove(); chartRef.current = null; };
-  }, [symbol]);
+  }, [symbol, period]);
   return <div className="chart-wrap"><div ref={host} className="chart-host" /><div className="chart-watermark">NOVA <span>DEMO DATA</span></div></div>;
 }
 
@@ -82,7 +83,7 @@ export default function App() {
           <div className="panel chart-panel">
             <div className="panel-header chart-header"><div><div className="panel-title">Market chart</div><div className="instrument"><b>{symbol}</b><span>{markets.find(m => m.symbol === symbol)?.name}</span></div></div><div className="periods">{['15M','1H','4H','1D'].map(p => <button key={p} className={period === p ? 'period active' : 'period'} onClick={() => setPeriod(p)}>{p}</button>)}</div></div>
             <div className="chart-price"><strong>{selected.price}</strong><span className={selected.positive ? 'positive' : 'negative'}>{selected.change} today</span></div>
-            <PriceChart symbol={symbol}/>
+            <PriceChart symbol={symbol} period={period}/>
             <div className="chart-legend"><span><i className="up-dot"/> Bullish</span><span><i className="down-dot"/> Bearish</span><span className="sample-label">Illustrative sample candles · Not live prices</span></div>
           </div>
           <div className="panel watch-panel"><div className="panel-header"><div className="panel-title">Market watch</div><button className="icon-btn small"><Plus size={16}/></button></div><div className="search-box"><Search size={15}/><input value={watchQuery} onChange={e => setWatchQuery(e.target.value)} placeholder="Search instruments"/></div><div className="market-list">{filtered.map(m => <button key={m.symbol} className={symbol === m.symbol ? 'market-row selected' : 'market-row'} onClick={() => setSymbol(m.symbol)}><span className="market-icon">{m.symbol.slice(0,1)}</span><span className="market-name"><b>{m.symbol}</b><small>{m.name}</small></span><span className="market-quote"><b>{m.price}</b><small className={m.positive ? 'positive' : 'negative'}>{m.change}</small></span></button>)}</div><div className="watch-note">Sample quotes for interface preview</div></div>
