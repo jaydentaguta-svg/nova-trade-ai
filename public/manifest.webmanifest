@@ -1,0 +1,19 @@
+{
+  "name": "NOVA TRADE AI",
+  "short_name": "NOVA TRADE",
+  "description": "AI-assisted trading workspace",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/nova-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
